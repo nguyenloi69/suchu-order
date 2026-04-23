@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suchu - Đặt hàng</title>
+    <style>
+        :root {
+            --primary-color: #27ae60;
+            --secondary-color: #f1c40f;
+            --bg-color: #f4f7f6;
+            --text-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #orderForm {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        input[type="text"], input[type="tel"], input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px; /* Tránh zoom trên iPhone */
+        }
+
+        /* Topping Style: Nút bấm to dễ nhập */
+        .topping-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .topping-item {
+            position: relative;
+        }
+
+        .topping-item input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .topping-label {
+            display: block;
+            background: #fff;
+            border: 2px solid #eee;
+            padding: 10px;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topping-item input:checked + .topping-label {
+            border-color: var(--primary-color);
+            background-color: #e8f5e9;
+            color: var(--primary-color);
+            font-weight: bold;
+            transform: scale(1.03);
+        }
+
+        #total-display {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.4em;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            margin: 20px 0;
+        }
+
+        button#submitBtn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button#submitBtn:hover {
+            background-color: #219150;
+        }
+
+        button#submitBtn:disabled {
+            background-color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+
+<form id="orderForm">
+    <h2>Suchu Order Form</h2>
+
+    <label>Tên khách hàng:</label>
+    <input type="text" name="customerName" id="customerName" placeholder="Ví dụ: Anh Boss" >
+
+    <label>Số điện thoại:</label>
+    <input type="tel" name="customerPhone" id="customerPhone" placeholder="090xxxxxxx" >
+
+    <label>Món chính:</label>
+    <select name="product" id="product" onchange="updateSizes()" required>
+        <option value="">-- Chọn món --</option>
+        <option value="Sữa chua Hy Lạp">Sữa chua Hy Lạp</option>
+        <option value="Sữa chua Hy Lạp hoa quả">Sữa chua Hy Lạp hoa quả</option>
+        <option value="Bánh Tiramisu">Bánh Tiramisu</option>
+    </select>
+
+    <label>Kích cỡ:</label>
+    <select name="size" id="size" onchange="calculateTotal()" required>
+        <option value="">-- Chọn kích cỡ --</option>
+    </select>
+
+    <label>Topping (Chọn nhiều):</label>
+    <div class="topping-grid">
+        <label class="topping-item">
+            <input type="checkbox" name="topping" value="Hạt thủy tinh củ năng" data-price="8000" onchange="calculateTotal()">
+            <span class="topping-label">Hạt thủy tinh<br>(8k)</span>
+        </label>
+        <label class="topping-item">
+            <input type="checkbox" name="topping" value="Ladyfinger" data-price="10000" onchange="calculateTotal()">
+            <span class="topping-label">Ladyfinger<br>(10k)</span>
+        </label>
+        <label class="topping-item">
+            <input type="checkbox" name="topping" value="Nuts/Các loại hạt" data-price="13000" onchange="calculateTotal()">
+            <span class="topping-label">Các loại hạt<br>(13k)</span>
+        </label>
+        <label class="topping-item">
+            <input type="checkbox" name="topping" value="Thạch dừa" data-price="6000" onchange="calculateTotal()">
+            <span class="topping-label">Thạch dừa<br>(6k)</span>
+        </label>
+        <label class="topping-item">
+            <input type="checkbox" name="topping" value="Hoa quả tươi dầm" data-price="15000" onchange="calculateTotal()">
+            <span class="topping-label">Hoa quả dầm<br>(15k)</span>
+        </label>
+        <label class="topping-item">
+            <input type="checkbox" name="topping" value="Cookies crumble" data-price="15000" onchange="calculateTotal()">
+            <span class="topping-label">Cookies crumble<br>(15k)</span>
+        </label>
+    </div>
+
+    <label>Số lượng:</label>
+    <input type="number" name="quantity" id="quantity" value="1" min="1" onchange="calculateTotal()">
+
+    <div id="total-display">Tổng cộng: 0 VNĐ</div>
+    
+    <button type="submit" id="submitBtn">XÁC NHẬN ĐƠN HÀNG</button>
+</form>
+
+<script>
+const scriptURL = 'https://script.google.com/macros/s/AKfycbx9P7uJmgNrVzd_Q26qvlfqtTuRVnb8as9iQ9iOWCg3hGBs7DT0RBBENXhh5-4fuqdL/exec';
+
+const menuData = {
+    "Sữa chua Hy Lạp": [
+        { size: "100 gram", price: 39000 },
+        { size: "300 gram", price: 99000 }
+    ],
+    "Sữa chua Hy Lạp hoa quả": [
+        { size: "Size S", price: 49000 },
+        { size: "Size M", price: 69000 }
+    ],
+    "Bánh Tiramisu": [
+        { size: "Size S", price: 69000 }
+    ]
+};
+
+function updateSizes() {
+    const productSelect = document.getElementById('product');
+    const sizeSelect = document.getElementById('size');
+    const selectedProduct = productSelect.value;
+    sizeSelect.innerHTML = '<option value="">-- Chọn kích cỡ --</option>';
+
+    if (selectedProduct && menuData[selectedProduct]) {
+        menuData[selectedProduct].forEach(item => {
+            let opt = document.createElement('option');
+            opt.value = item.size;
+            opt.setAttribute('data-price', item.price);
+            opt.innerHTML = item.size + " (" + (item.price/1000) + "k)";
+            sizeSelect.appendChild(opt);
+        });
+    }
+    calculateTotal();
+}
+
+function calculateTotal() {
+    let total = 0;
+    const sizeSelect = document.getElementById('size');
+    const selectedSizeOpt = sizeSelect.options[sizeSelect.selectedIndex];
+    const basePrice = parseInt(selectedSizeOpt ? selectedSizeOpt.getAttribute('data-price') : 0) || 0;
+    
+    const toppingCheckboxes = document.querySelectorAll('input[name="topping"]:checked');
+    let toppingTotal = 0;
+    toppingCheckboxes.forEach(cb => {
+        toppingTotal += parseInt(cb.getAttribute('data-price'));
+    });
+
+    const quantity = parseInt(document.getElementById('quantity').value) || 1;
+    total = (basePrice + toppingTotal) * quantity;
+    
+    document.getElementById('total-display').innerHTML = "Tổng cộng: " + total.toLocaleString('vi-VN') + " VNĐ";
+    return total;
+}
+
+document.getElementById('orderForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = "Đang gửi đơn...";
+
+    const formData = new FormData(e.target);
+    const selectedToppings = Array.from(document.querySelectorAll('input[name="topping"]:checked')).map(cb => cb.value).join(', ');
+    
+    const params = new URLSearchParams();
+    params.append('customerName', formData.get('customerName'));
+    params.append('customerPhone', formData.get('customerPhone'));
+    params.append('product', formData.get('product') + " (" + formData.get('size') + ")");
+    params.append('toppings', selectedToppings || "Không");
+    params.append('quantity', formData.get('quantity'));
+    params.append('totalPrice', calculateTotal());
+
+    fetch(scriptURL + "?" + params.toString(), { method: 'POST', mode: 'no-cors' })
+    .then(() => {
+        alert('THÀNH CÔNG!');
+        e.target.reset();
+        updateSizes();
+        btn.disabled = false;
+        btn.innerHTML = "XÁC NHẬN ĐƠN HÀNG";
+    })
+    .catch(error => {
+        alert('Lỗi: ' + error);
+        btn.disabled = false;
+    });
+});
+</script>
+
+</body>
+</html>
