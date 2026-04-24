@@ -51,10 +51,9 @@
             border: 1px solid #ddd;
             border-radius: 8px;
             box-sizing: border-box;
-            font-size: 16px; /* Tránh zoom trên iPhone */
+            font-size: 16px;
         }
 
-        /* Topping Style: Nút bấm to dễ nhập */
         .topping-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -135,22 +134,28 @@
     <h2>Suchu Order Form</h2>
 
     <label>Tên khách hàng:</label>
-    <input type="text" name="customerName" id="customerName" placeholder="Ví dụ: Anh Boss" >
+    <input type="text" name="customerName" id="customerName" placeholder="Ví dụ: Anh Boss">
 
     <label>Số điện thoại:</label>
-    <input type="tel" name="customerPhone" id="customerPhone" placeholder="090xxxxxxx" >
+    <input type="tel" name="customerPhone" id="customerPhone" placeholder="090xxxxxxx">
 
     <label>Món chính:</label>
     <select name="product" id="product" onchange="updateSizes()" required>
         <option value="">-- Chọn món --</option>
-        <option value="Sữa chua Hy Lạp">Sữa chua Hy Lạp</option>
-        <option value="Sữa chua Hy Lạp hoa quả">Sữa chua Hy Lạp hoa quả</option>
-        <option value="Bánh Tiramisu">Bánh Tiramisu</option>
+        <optgroup label="Sữa chua Hy Lạp">
+            <option value="Sữa chua Hy Lạp">Sữa chua Hy Lạp</option>
+            <option value="Sữa chua Hy Lạp hoa quả">Sữa chua Hy Lạp hoa quả</option>
+        </optgroup>
+        <optgroup label="Bánh & Nước">
+            <option value="Bánh Tiramisu">Bánh Tiramisu</option>
+            <option value="COCOCHU">COCOCHU (Nước)</option>
+            <option value="SUCHU GLOW">SUCHU GLOW (Nước)</option>
+        </optgroup>
     </select>
 
-    <label>Kích cỡ:</label>
+    <label>Kích cỡ / Loại:</label>
     <select name="size" id="size" onchange="calculateTotal()" required>
-        <option value="">-- Chọn kích cỡ --</option>
+        <option value="">-- Chọn món chính trước --</option>
     </select>
 
     <label>Topping (Chọn nhiều):</label>
@@ -203,6 +208,12 @@ const menuData = {
     ],
     "Bánh Tiramisu": [
         { size: "Size S", price: 69000 }
+    ],
+    "COCOCHU": [
+        { size: "Ly tiêu chuẩn", price: 39000 }
+    ],
+    "SUCHU GLOW": [
+        { size: "Ly tiêu chuẩn", price: 29000 }
     ]
 };
 
@@ -220,6 +231,10 @@ function updateSizes() {
             opt.innerHTML = item.size + " (" + (item.price/1000) + "k)";
             sizeSelect.appendChild(opt);
         });
+        // Tự động chọn nếu chỉ có 1 lựa chọn (như nước hoặc bánh)
+        if (menuData[selectedProduct].length === 1) {
+            sizeSelect.selectedIndex = 1;
+        }
     }
     calculateTotal();
 }
@@ -246,6 +261,11 @@ function calculateTotal() {
 document.getElementById('orderForm').addEventListener('submit', e => {
     e.preventDefault();
     const btn = document.getElementById('submitBtn');
+    
+    // Kiểm tra nhanh thông tin khách
+    const name = document.getElementById('customerName').value;
+    if(!name) { alert("Anh Boss ơi, nhập tên khách giùm em nhé!"); return; }
+
     btn.disabled = true;
     btn.innerHTML = "Đang gửi đơn...";
 
@@ -262,14 +282,14 @@ document.getElementById('orderForm').addEventListener('submit', e => {
 
     fetch(scriptURL + "?" + params.toString(), { method: 'POST', mode: 'no-cors' })
     .then(() => {
-        alert('THÀNH CÔNG!');
+        alert('LƯU ĐƠN THÀNH CÔNG!');
         e.target.reset();
         updateSizes();
         btn.disabled = false;
         btn.innerHTML = "XÁC NHẬN ĐƠN HÀNG";
     })
     .catch(error => {
-        alert('Lỗi: ' + error);
+        alert('Lỗi gửi đơn: ' + error);
         btn.disabled = false;
     });
 });
